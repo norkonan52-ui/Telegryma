@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleprom</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f5f6fa;padding-bottom:60px}
+.s,.t{display:none;padding:20px}
+.active{display:block}
+.b{position:fixed;bottom:0;width:100%;display:flex;background:#2c3e50;z-index:99}
+.p{flex:1;text-align:center;padding:15px 0;color:#bdc3c7;cursor:pointer}
+.active-tab{background:#34495e;color:#fff;font-weight:700}
+.btn{width:100%;padding:12px;background:#27ae60;color:#fff;border:none;border-radius:8px;font-weight:700;margin-top:10px;cursor:pointer}
+.f{padding:12px;margin:10px 0;width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
+.c{background:#fff;padding:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:15px}
+.u{display:flex;justify-content:space-between;padding:12px;background:#fff;border-radius:8px;margin-bottom:8px;border:1px solid #e2e8f0}
+.w{display:flex;flex-direction:column;height:50vh;background:#fff;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden}
+.m{flex:1;padding:15px;overflow-y:auto;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
+.g{max-width:75%;padding:10px;border-radius:12px}
+.sent{background:#2ecc71;color:#fff;align-self:flex-end}
+.recv{background:#e2e8f0;color:#2c3e50;align-self:flex-start}
+.gift-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.gift-card{border:1px solid #eee;border-radius:8px;padding:10px;text-align:center;background:#fff}
+.badge{background:#f1c40f;color:#fff;padding:2px 6px;border-radius:10px;font-size:12px;margin-left:5px}
+</style>
+</head>
+<body>
+<!-- ЭКРАН ВХОДА -->
+<div id="as" class="s active">
+<div style="max-width:400px;margin:auto;text-align:center;background:#fff;padding:20px;border-radius:16px">
+<h2>Teleprom</h2>
+<div id="ps"><input type="tel" id="ph" class="f" placeholder="+7 (999) 123-45-67"><button class="btn" onclick="req()">Получить код</button></div>
+<div id="cs" style="display:none"><input type="text" id="co" class="f" placeholder="Введите 1234"><button class="btn" style="background:#2980b9" onclick="ver()">Войти</button></div>
+<div id="us" style="display:none"><p style="color:#e74c3c;font-weight:700">⚠️ Создайте обязательный юзернейм:</p><input type="text" id="un" class="f" placeholder="@dinar_boss"><button class="btn" style="background:#8e44ad" onclick="save()">Готово</button></div>
+</div>
+</div>
+
+<!-- ГЛАВНЫЙ ИНТЕРФЕЙС -->
+<div id="ms" class="s">
+<!-- ВКЛАДКА ЧАТЫ -->
+<div id="t-ch" class="t active">
+<h2>Чаты</h2>
+<div style="display:flex;gap:8px;margin-bottom:15px"><input type="text" id="su" class="f" style="margin:0" placeholder="Поиск @юзернейма..."><button class="btn" style="width:auto;margin:0" onclick="sch()">Найти</button></div>
+<div id="lv"><div id="uc"></div></div>
+<div id="cv" style="display:none">
+<div class="w">
+<div style="padding:10px;background:#34495e;color:#fff;font-weight:700"><button onclick="cls()" style="background:none;border:none;color:#fff;font-size:16px">←</button> <span id="ct"></span></div>
+<div id="mc" class="m"></div>
+<div style="display:flex;padding:10px;gap:8px"><input type="text" id="mt" class="f" style="margin:0" placeholder="Сообщение..."><button class="btn" style="width:auto;margin:0;background:#2ecc71" onclick="send()">Отправить</button></div>
+</div>
+</div>
+</div>
+
+<!-- ВКЛАДКА ПРОФИЛЬ -->
+<div id="t-pr" class="t">
+<h2>Мой Профиль</h2>
+<div class="c">
+<p><strong>Профиль:</strong> <span id="my-u" style="color:#8e44ad;font-weight:bold"></span><span id="my-stars"></span></p>
+<p><strong>Телефон:</strong> <span id="my-p"></span></p>
+<p><strong>Баланс:</strong> <span id="my-bal" style="color:#e67e22;font-weight:bold">1000 🌟</span></p>
+<button class="btn" style="background:#c0392b" onclick="logout()">Выйти</button>
+</div>
+<div class="c">
+<h3>🎁 Моя коллекция подарков:</h3>
+<div id="my-gifts-list" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+</div>
+</div>
+<!-- ВКЛАДКА МАГАЗИН -->
+<div id="t-sh" class="t">
+<h2>Магазин подарков</h2>
+<p>Покупайте подарки для себя или отправляйте родным!</p>
+<div class="gift-grid" id="shop-grid"></div>
+</div>
+
+<!-- ВКЛАДКА АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ @dinar_boss) -->
+<div id="t-ad" class="t">
+<h2>👑 Управление Teleprom</h2>
+<div class="c">
+<h3>Выдать Звезды Родне</h3>
+<input type="text" id="admin-target-user" class="f" placeholder="Юзернейм (например, @nick)">
+<input type="number" id="admin-stars-count" class="f" placeholder="Количество звезд">
+<button class="btn" style="background:#f1c40f;color:#000" onclick="adminGiveStars()">Выдать звезды</button>
+</div>
+</div>
+
+<!-- ВКЛАДКА АВТОРЫ -->
+<div id="t-ab" class="t">
+<h2>О приложении</h2>
+<div class="c"><h3>🔒 Без прослушки</h3><p>В Teleprom нет слежки и рекламы. Полная приватность для семьи.</p></div>
+<div class="c"><h3>👨‍💻 Создатели</h3><p><strong>Динар</strong> — архитектор проекта.<br><strong>Джемини</strong> — AI-помощников.</p></div>
+</div>
+
+<div class="b">
+<div class="p active-tab" onclick="sw('ch',this)">Чаты</div>
+<div class="p" onclick="sw('sh',this)">Магазин</div>
+<div class="p" onclick="sw('pr',this)">Профиль</div>
+<div id="nav-admin" class="p" style="display:none;color:#f1c40f">Админ</div>
+<div class="p" onclick="sw('ab',this)">Авторы</div>
+</div>
+</div>
+
+<script>
+// Набор доступных подарков в магазине
+const GIFTS = [
+    {id:'g1', name:'👑 Корона', price:500, icon:'👑'},
+    {id:'g2', name:'💎 Бриллиант', price:300, icon:'💎'},
+    {id:'g3', name:'🚗 Тачка', price:800, icon:'🚗'},
+    {id:'g4', name:'🔥 Огонь', price:100, icon:'🔥'},
+    {id:'g5', name:'❤️ Сердце', price:50, icon:'❤️'},
+    {id:'g6', name:'🐻 Медведь', price:150, icon:'🐻'},
+    {id:'g7', name:'🍕 Пицца', price:80, icon:'🍕'},
+    {id:'g8', name:'🚀 Ракета', price:600, icon:'🚀'}
+];
+
+if(!localStorage.getItem('t_u'))localStorage.setItem('t_u',JSON.stringify([{phone:"+79991112233",username:"@dinar_boss",stars:5,gifts:['g1']}])),localStorage.setItem('t_curr_user',JSON.stringify({phone:"+79991112233",username:"@dinar_boss",stars:5,gifts:['g1']}));
+if(!localStorage.getItem('t_m'))localStorage.setItem('t_m',JSON.stringify([]));
+
+let cur=null,act=null,tmp="";
+
+// Автоматический вход, чтобы сессия не слетала при обновлении страницы!
+window.onload = function() {
+    let saved = localStorage.getItem('t_curr_user');
+    if(saved) {
+        let parsed = JSON.parse(saved);
+        let u = JSON.parse(localStorage.getItem('t_u'));
+        let actual = u.find(x => x.username === parsed.username);
+        if(actual) {
+            cur = actual;
+            go();
+        }
+    }
+};
+
+function req(){tmp=document.getElementById('ph').value.trim();if(!tmp)return alert('Введите номер!');document.getElementById('cs').style.display='block';alert('Код: 1234')}
+
+function ver(){
+    if(document.getElementById('co').value.trim()!=='1234')return alert('Неверно');
+    let u=JSON.parse(localStorage.getItem('t_u')),f=u.find(x=>x.phone===tmp);
+    if(f){
+        cur=f;
+        localStorage.setItem('t_curr_user', JSON.stringify(cur));
+        go();
+    }else{
+        document.getElementById('ps').style.display='none';
+        document.getElementById('cs').style.display='none';
+        document.getElementById('us').style.display='block';
+    }
+}
+
+function save(){
+    let n=document.getElementById('un').value.trim();
+    if(!n)return alert('Введите ник!');
+    if(!n.startsWith('@'))n='@'+n;
+    let u=JSON.parse(localStorage.getItem('t_u'));
+    
+    // ЖЕСТКАЯ ПРОВЕРКА НА ОДИНАКОВЫЕ ЮЗЕРНЕЙМЫ
+    if(u.some(x=>x.username.toLowerCase()===n.toLowerCase()))return alert('Этот юзернейм уже занят кем-то из родни!');
+    
+    cur={phone:tmp,username:n,stars:0,gifts:[],balance:1000};
+    u.push(cur);
+    localStorage.setItem('t_u',JSON.stringify(u));
+    localStorage.setItem('t_curr_user', JSON.stringify(cur));
+    alert('🚨 Новый пользователь зарегистрировался в семье!');
+    go();
+}
+
+function go(){
+    document.getElementById('as').classList.remove('active');
+    document.getElementById('ms').classList.add('active');
+    document.getElementById('my-u').innerText=cur.username;
+    document.getElementById('my-p').innerText=cur.phone;
+    
+    // Проверка на админа: панель открывается ТОЛЬКО для @dinar_boss
+    if(cur.username.toLowerCase() === '@dinar_boss') {
+        document.getElementById('nav-admin').style.display = 'block';
+        document.getElementById('nav-admin').onclick = function() { sw('ad', this); };
+    }
+    
+    updateProfileUI();
+    renderShop();
+    rnd();
+}
+
+function updateProfileUI() {
+    let u=JSON.parse(localStorage.getItem('t_u'));
+    let me=u.find(x=>x.username===cur.username);
+    if(!me) return;
+    
+    // Обновление звезд в профиле
+    let starsStr = "";
+    for(let i=0; i<(me.stars||0); i++) starsStr += "⭐";
+    document.getElementById('my-stars').innerText = starsStr;
+    
+    // Обновление баланса монет
+    document.getElementById('my-bal').innerText = (me.balance !== undefined ? me.balance : 1000) + " 🌟";
+    
+    // Отображение подарков в профиле
+    const gList = document.getElementById('my-gifts-list');
+    gList.innerHTML = "";
+    if(!me.gifts || me.gifts.length === 0) {
+        gList.innerHTML = "<span style='color:#7f8c8d'>Подарков пока нет</span>";
+    } else {
+        me.gifts.forEach(gid => {
+            let gObj = GIFTS.find(x => x.id === gid);
+            if(gObj) {
+                let s = document.createElement('span');
+                s.style.fontSize = "30px";
+                s.title = gObj.name;
+                s.innerText = gObj.icon;
+                gList.appendChild(s);
+            }
+        });
+    }
+}
+
+function renderShop() {
+    const grid = document.getElementById('shop-grid');
+    grid.innerHTML = "";
+    GIFTS.forEach(g => {
+        let d = document.createElement('div');
+        d.className = 'gift-card';
+        d.innerHTML = `<div style="font-size:35px">${g.icon}</div><div><strong>${g.name}</strong></div><div style="color:#e67e22;font-size:13px;margin:5px 0">${g.price} 🌟</div><button class="btn" style="padding:6px;font-size:12px;margin:0" onclick="buyGift('${g.id}')">Купить</button>`;
+        grid.appendChild(d);
+    });
+}
+
+function buyGift(gid) {
+    let u=JSON.parse(localStorage.getItem('t_u'));
+    let me=u.find(x=>x.username===cur.username);
+    let gObj=GIFTS.find(x=>x.id===gid);
+    
+    let myBal = me.balance !== undefined ? me.balance : 1000;
+    if(myBal < gObj.price) return alert('Недостаточно звездных монет для покупки!');
+    
+    me.balance = myBal - gObj.price;
+    if(!me.gifts) me.gifts = [];
+    me.gifts.push(gid);
+    
+    localStorage.setItem('t_u', JSON.stringify(u));
+    alert(`Вы успешно купили подарок: ${gObj.name}! Она добавлена в ваш профиль.`);
+    updateProfileUI();
+}
+
+// Функции АДМИН-ПАНЕЛИ (выдача звезд)
+function adminGiveStars() {
+    let target = document.getElementById('admin-target-user').value.trim();
+    let count = parseInt(document.getElementById('admin-stars-count').value);
+    
+    if(!target || isNaN(count)) return alert('Заполните все поля!');
+    if(!target.startsWith('@')) target = '@' + target;
+    
+    let u=JSON.parse(localStorage.getItem('t_u'));
+    let userIdx = u.findIndex(x => x.username.toLowerCase() === target.toLowerCase());
+    
+    if(userIdx === -1) return alert('Такой родственник не найден в базе!');
+    
+    u[userIdx].stars = (u[userIdx].stars || 0) + count;
+    localStorage.setItem('t_u', JSON.stringify(u));
+    
+    alert(`Успешно! Пользователю ${target} выдано звезд: ${count}`);
+    document.getElementById('admin-target-user').value = "";
+    document.getElementById('admin-stars-count').value = "";
+    updateProfileUI();
+}
+
+function sch(){rnd(document.getElementById('su').value.trim().toLowerCase())}
+
+function rnd(q=""){
+    const c=document.getElementById('uc');c.innerHTML="";
+    let u=JSON.parse(localStorage.getItem('t_u')).filter(x=>x.phone!==cur.phone);
+    if(query=q)u=u.filter(x=>x.username.toLowerCase().includes(q));
+    if(!u.length)return c.innerHTML='<p style="color:#7f8c8d;text-align:center">Никого нет</p>';
+    u.forEach(x=>{
+        let stStr = "";
+        for(let i=0;i<(x.stars||0);i++) stStr += "⭐";
+        let d=document.createElement('div');d.className='u';
+        d.innerHTML=`<div><strong>${x.username}</strong> ${stStr}<br><small>${x.phone}</small></div><button style="background:none;border:none;color:#2ecc71;font-size:18px">💬</button>`;
+        d.onclick=()=>opn(x);c.appendChild(d);
+    });
+}
+
+function opn(p){act=p;document.getElementById('lv').style.display='none';document.getElementById('cv').style.display='block';document.getElementById('ct').innerText=p.username;ld()}
+function cls(){act=null;document.getElementById('cv').style.display='none';document.getElementById('lv').style.display='block';rnd()}
+
+function ld(){
+    const c=document.getElementById('mc');c.innerHTML="";
+    JSON.parse(localStorage.getItem('t_m')).filter(m=>(m.s===cur.username&&m.r===act.username)||(m.s===act.username&&m.r===cur.username)).forEach(m=>{
+        let d=document.createElement('div');d.className=`g ${m.s===cur.username?'sent':'recv'}`;d.innerText=m.t;c.appendChild(d);
+    });
+    c.scrollTop=c.scrollHeight;
+}
+
+function send(){
+    let i=document.getElementById('mt'),t=i.value.trim();if(!t)return;
+    let m=JSON.parse(localStorage.getItem('t_m'));m.push({s:cur.username,r:act.username,t:t});
+    localStorage.setItem('t_m',JSON.stringify(m));i.value="";ld();
+}
+
+function sw(t,el){
+    document.querySelectorAll('.t').forEach(x=>x.style.display='none');
+    document.querySelectorAll('.p').forEach(x=>x.classList.remove('active-tab'));
+    document.getElementById(`t-${t}`).style.display='block';el.classList.add('active-tab');
+    if(t==='ch')cls();
+}
+
+function logout() {
+    localStorage.removeItem('t_curr_user');
+    location.reload();
+}
+</script>
+</body>
+</html>
